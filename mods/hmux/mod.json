@@ -1,0 +1,2 @@
+{ "place": "none", "title": "hmux", "overlay": { "kind": "popup", "at": "top", "offset": 40, "width": 460, "height": 340, "frame": "none" },
+  "palette": [ { "title": "hmux keys", "command": "mod.open", "args": { "name": "hmux" }, "group": "Help", "words": "help hmux tmux leader prefix keys shortcuts" } ] }

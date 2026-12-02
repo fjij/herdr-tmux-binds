@@ -1,0 +1,12 @@
+{
+  "rows": [
+    { "keys": "j / k", "about": "next / previous agent", "run": { "j": "agent.next", "k": "agent.prev" } },
+    { "keys": "1-9", "about": "agent by position in list", "run": {
+        "1": "agent.select:1", "2": "agent.select:2", "3": "agent.select:3", "4": "agent.select:4", "5": "agent.select:5",
+        "6": "agent.select:6", "7": "agent.select:7", "8": "agent.select:8", "9": "agent.select:9" } },
+    { "keys": "/", "about": "split right", "run": { "/": "pane.split:right" } },
+    { "keys": "|", "about": "split down", "run": { "|": "pane.split:down" } },
+    { "keys": "h / l", "about": "focus pane left / right", "run": { "h": "pane.go:left", "l": "pane.go:right" } }
+  ],
+  "unbind": ["%", "\""]
+}

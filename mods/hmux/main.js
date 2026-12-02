@@ -1,0 +1,117 @@
+// hmux: tmux binds for Herdr. keys.json binds the prefix (ctrl-b) to
+// `mod.open:hmux`; this popup takes the keyboard, runs one command for the
+// next key and closes. It shows only a small pill.
+//   :       Herdr's command palette; its "hmux keys" entry shows the key list
+//   ?       the key list, in place; hmux keeps waiting for a key
+//   prefix  again: a literal prefix key to the terminal that had focus
+//   esc, or any unbound key: cancel
+// Default keys: bindings.js. Personal keys: hmux.json (config.js).
+
+import { View } from "gpui-kit";
+import { v_flex } from "gpui-base";
+import { run, hc, props, closeOverlay, focused, theme, nextCommand, shared, setShared, checking } from "herdr";
+import { action, current, load, prefix, listRows } from "./config.js";
+import { helpPanel, pill } from "./help.js";
+
+// Set when `:` opens the palette, so the palette's "hmux keys" (which can
+// only reopen this mod) shows the list instead of the pill.
+const FROM_PALETTE = "hmux.palette";
+const PALETTE_WINDOW_MS = 120000;
+
+const MODIFIER_KEYS = ["shift", "control", "alt", "platform", "cmd", "function", "fn", "capslock"];
+// Shifted punctuation (US layout), for when the event carries no typed character.
+const SHIFTED = { "1": "!", "2": "@", "3": "#", "4": "$", "5": "%", "6": "^", "7": "&", "8": "*", "9": "(", "0": ")",
+  "\\": "|", "'": "\"", "/": "?", ",": "<", ".": ">", ";": ":", "[": "{", "]": "}", "-": "_", "=": "+" };
+
+// The name a binding is written under: the typed character ("%", "A"), a
+// key name ("left"), or the whole chord when ctrl, alt or cmd is held ("ctrl-left").
+function token(e) {
+  const m = e.modifiers ?? {};
+  if (m.control || m.platform || m.alt) return e.keystroke;
+  if (e.key_char && e.key_char.length === 1 && e.key_char !== " ") return e.key_char;
+  if (m.shift && SHIFTED[e.key]) return SHIFTED[e.key];
+  if (m.shift && /^[a-z]$/.test(e.key)) return e.key.toUpperCase();
+  return e.key;
+}
+
+export default class Hmux extends View {
+  init(_props, cx) {
+    this.terminal = focused()?.terminal ?? null;
+    this.prefix = prefix();
+    this.done = false;
+    this.help = false;
+    this.config = current();
+    this.loaded = false;
+    this.waiting = [];
+    if (!checking()) {
+      const at = shared(FROM_PALETTE);
+      if (at) {
+        this.help = Date.now() - at < PALETTE_WINDOW_MS;
+        setShared(FROM_PALETTE, null);
+      }
+    }
+    this.handle = cx.focus_handle();
+    this.handle.focus();
+    // Keys pressed before hmux.json is read wait for it.
+    cx.spawn(async (cx) => {
+      this.config = await load();
+      this.loaded = true;
+      for (const k of this.waiting.splice(0)) this.press(k, cx);
+      cx.notify();
+    });
+    // `mod:hmux` in keys.json sends the prefix here as "hmux.literal"; "hmux.help"
+    // shows the key list (`herdr-app do hmux.help` while the pill is up).
+    cx.spawn(async (cx) => {
+      for (;;) {
+        const c = await nextCommand();
+        if (c === "hmux.literal" || c === "literal") this.literal();
+        else if (c === "hmux.help" || c === "help") { this.help = true; cx.notify(); }
+      }
+    });
+  }
+
+  finish() {
+    if (this.done) return false;
+    this.done = true;
+    const p = props();
+    if (p?.overlay) closeOverlay(p.overlay);
+    return true;
+  }
+
+  literal() {
+    if (!this.finish()) return;
+    if (this.terminal) hc(["keys", this.terminal, this.prefix.replaceAll("-", "+")]);
+  }
+
+  key(e, cx) {
+    if (MODIFIER_KEYS.includes(e.key)) return;
+    cx.stop_propagation();
+    if (e.keystroke === this.prefix) return this.literal();
+    const k = token(e);
+    if (this.loaded) this.press(k, cx);
+    else this.waiting.push(k);
+  }
+
+  press(k, cx) {
+    if (this.done) return;
+    if (k === "?") { this.help = !this.help; cx.notify(); return; }
+    if (k === ":") {
+      this.finish();
+      setShared(FROM_PALETTE, Date.now());
+      run("app.palette", {});
+      return;
+    }
+    const bound = this.config.bindings[k];
+    this.finish();
+    if (bound) {
+      const [command, args] = action(bound);
+      run(command, args);
+    }
+  }
+
+  render() {
+    const t = theme();
+    const root = v_flex().id("hmux").track_focus(this.handle).on_key_down((e, cx) => this.key(e, cx)).size_full().min_h(0);
+    return this.help ? root.child(helpPanel(t, listRows(this.config.rows))) : root.items_center().child(pill(t, this.prefix));
+  }
+}
