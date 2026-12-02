@@ -5,8 +5,9 @@
 //     "unbind": ["w"] }
 //
 // `rows` are listed first and win: a key they bind is taken from the default
-// row that had it. `unbind` removes default keys. The prefix isn't here: it
-// is whichever key keys.json binds to `mod.open:hmux`.
+// row that had it. `unbind` removes default keys. "debug": true keeps a trace
+// of what hmux saw (main.js). The prefix isn't here: it is whichever key
+// keys.json binds to `mod.open:hmux`.
 
 import { readTextFile, appHome, commands, keys } from "herdr";
 import { DEFAULT_ROWS, builtinRows } from "./bindings.js";
@@ -54,7 +55,7 @@ export function merge(config) {
     else if (left.length) rest.push({ keys: left.join(" / "), about: row.about, run: Object.fromEntries(left.map((k) => [k, row.run[k]])) });
   }
   const rows = [...mine.map((r) => ({ keys: r.keys ?? Object.keys(r.run).join(" / "), about: r.about ?? "", run: r.run })), ...rest];
-  return { rows, bindings: Object.assign({}, ...rows.map((r) => r.run)) };
+  return { rows, bindings: Object.assign({}, ...rows.map((r) => r.run)), debug: config?.debug === true };
 }
 
 // What the last open loaded, so the next one has its keys at once.

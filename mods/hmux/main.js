@@ -18,6 +18,18 @@ import { helpPanel, pill } from "./help.js";
 const FROM_PALETTE = "hmux.palette";
 const PALETTE_WINDOW_MS = 120000;
 
+// With "debug": true in hmux.json, what hmux saw on its last opens is kept in
+// its localStorage under "trace" (~/.config/herdr-app/data/hmux/).
+const TRACE_LINES = 80;
+function trace(view, text) {
+  view.traced.push(`${new Date().toISOString().slice(11, 23)} ${text}`);
+  if (!view.config?.debug) return;
+  try {
+    const old = (localStorage.getItem("trace") ?? "").split("\n").filter(Boolean);
+    localStorage.setItem("trace", [...old, ...view.traced.splice(0)].slice(-TRACE_LINES).join("\n"));
+  } catch (e) { console.log(`hmux: trace: ${e}`); }
+}
+
 const MODIFIER_KEYS = ["shift", "control", "alt", "platform", "cmd", "function", "fn", "capslock"];
 // Shifted punctuation (US layout), for when the event carries no typed character.
 const SHIFTED = { "1": "!", "2": "@", "3": "#", "4": "$", "5": "%", "6": "^", "7": "&", "8": "*", "9": "(", "0": ")",
@@ -43,6 +55,8 @@ export default class Hmux extends View {
     this.config = current();
     this.loaded = false;
     this.waiting = [];
+    this.traced = [];
+    trace(this, `open terminal=${this.terminal} prefix=${this.prefix}`);
     if (!checking()) {
       const at = shared(FROM_PALETTE);
       if (at) {
@@ -56,6 +70,7 @@ export default class Hmux extends View {
     cx.spawn(async (cx) => {
       this.config = await load();
       this.loaded = true;
+      trace(this, "config loaded");
       for (const k of this.waiting.splice(0)) this.press(k, cx);
       cx.notify();
     });
@@ -64,6 +79,7 @@ export default class Hmux extends View {
     cx.spawn(async (cx) => {
       for (;;) {
         const c = await nextCommand();
+        trace(this, `command ${c}`);
         if (c === "hmux.literal" || c === "literal") this.literal();
         else if (c === "hmux.help" || c === "help") { this.help = true; cx.notify(); }
       }
@@ -78,14 +94,29 @@ export default class Hmux extends View {
     return true;
   }
 
+  // The prefix again: the key goes to the terminal, then the popup closes.
+  // The popup stays until the key is sent, so the send isn't dropped with it.
   literal() {
-    if (!this.finish()) return;
-    if (this.terminal) hc(["keys", this.terminal, this.prefix.replaceAll("-", "+")]);
+    if (this.done) return;
+    this.done = true;
+    const close = () => { const p = props(); if (p?.overlay) closeOverlay(p.overlay); };
+    if (!this.terminal) { trace(this, "literal: no terminal"); return close(); }
+    const key = this.prefix.replaceAll("-", "+");
+    trace(this, `literal: hc keys ${this.terminal} ${key}`);
+    hc(["keys", this.terminal, key]).then(
+      (r) => { trace(this, `literal: sent code=${r?.code} ${String(r?.stderr ?? "").trim()}`); close(); },
+      (e) => { trace(this, `literal: failed ${e}`); close(); });
+  }
+
+  // Called by Herdr when the popup goes, however it went.
+  async close() {
+    trace(this, this.done ? "closed" : "closed from outside (no key reached hmux)");
   }
 
   key(e, cx) {
     if (MODIFIER_KEYS.includes(e.key)) return;
     cx.stop_propagation();
+    trace(this, `key ${e.keystroke} char=${e.key_char ?? ""}`);
     if (e.keystroke === this.prefix) return this.literal();
     const k = token(e);
     if (this.loaded) this.press(k, cx);
