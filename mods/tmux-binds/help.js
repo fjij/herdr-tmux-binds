@@ -11,14 +11,14 @@ export function helpPanel(t, rows) {
   const half = Math.ceil(rows.length / 2);
   return v_flex().w_full().p(14).gap(10).rounded(8).border_1().border_color(t.border).bg(t.popover).shadow_md().text_size(12.5)
     .child(h_flex().items_center()
-      .child(div().flex_1().text_size(14).font_semibold().text_color(t.foreground).child("hmux"))
-      .child(div().text_size(11).text_color(t.dim).child("tmux binds for herdr")))
+      .child(div().flex_1().text_size(14).font_semibold().text_color(t.foreground).child("tmux binds"))
+      .child(div().text_size(11).text_color(t.dim).child("for herdr")))
     .child(h_flex().gap(16).items_start()
       .child(v_flex().flex_1().gap(2).children(rows.slice(0, half).map(row)))
       .child(v_flex().flex_1().gap(2).children(rows.slice(half).map(row))));
 }
 
-// The small marker shown while hmux waits for a key.
+// The small marker shown while tmux binds waits for a key.
 export function pill(t, prefix) {
   return h_flex().h(24).px(10).gap(8).items_center().rounded(12).border_1().border_color(t.border).bg(t.popover).shadow_md().text_size(11.5)
     .child(div().font_semibold().text_color(t.accent).child(prefix))

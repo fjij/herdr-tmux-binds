@@ -1,8 +1,8 @@
 {
   "global": {
-    "ctrl-b": "mod.open:hmux"
+    "ctrl-b": "mod.open:tmux-binds"
   },
-  "mod:hmux": {
-    "ctrl-b": "hmux.literal"
+  "mod:tmux-binds": {
+    "ctrl-b": "tmux-binds.literal"
   }
 }

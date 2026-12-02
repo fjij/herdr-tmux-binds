@@ -1,12 +1,12 @@
-// hmux's default keys: tmux's own, on Herdr's nearest equivalents (a tmux
+// The default keys: tmux's own, on Herdr's nearest equivalents (a tmux
 // window is a tab, a session is a space). Each row is one line of the key
 // list: `keys` as shown, `about` beside it, and `run` mapping each key to an
 // action. An action is written as in keys.json: "command", "command:value"
 // (the value fills the command's first argument), or
 // { command, args }. Commands: `herdr-app commands`.
 //
-// Personal keys don't go here: put them in ~/.config/herdr-app/hmux.json
-// (see config.js), so updating hmux keeps them.
+// Personal keys don't go here: put them in ~/.config/herdr-app/tmux-binds.json
+// (see config.js), so updating tmux binds keeps them.
 
 const go = (d) => ({ command: "pane.go", args: { direction: d } });
 const resize = (d) => ({ command: "pane.resize", args: { direction: d } });

@@ -1,16 +1,18 @@
-# hmux - tmux binds for herdr
+# herdr-tmux-binds
+
+tmux binds for herdr.
 
 A tmux-style prefix key for the [Herdr](https://herdr.dev) app. Press `ctrl-b`, then one key, on tmux's own bindings.
 
-![hmux](preview.png)
+![tmux binds](preview.png)
 
 ## Install
 
 Paste this to an agent running inside Herdr:
 
-> Read ~/.config/herdr-app/AGENTS.md, then add this mod: herdr.dev/mods/fjij/hmux
+> Read ~/.config/herdr-app/AGENTS.md, then add this mod: herdr.dev/mods/fjij/herdr-tmux-binds
 
-Or by hand: copy `mods/hmux/` into `~/.config/herdr-app/mods/` and merge `keys.json` into `~/.config/herdr-app/keys.json`.
+Or by hand: copy `mods/tmux-binds/` into `~/.config/herdr-app/mods/` and merge `keys.json` into `~/.config/herdr-app/keys.json`.
 
 ## Keys
 
@@ -30,15 +32,15 @@ A tmux window is a Herdr tab; a session is a space.
 | `ctrl`-arrows | Resize pane |
 | `z` / `x` | Zoom / close pane |
 | `a` / `A` | Next / previous agent, in Agents panel order |
-| `:` | Herdr's command palette (type `help` for `hmux keys`) |
+| `:` | Herdr's command palette (type `help` for `tmux binds: keys`) |
 | `?` | Show the key list |
 | `ctrl-b` | Send a literal `ctrl-b` to the terminal |
 | `esc` | Cancel |
 
 ## Make it yours
 
-- **Prefix:** change `ctrl-b` in both sections of `keys.json`. hmux reads the prefix from there.
-- **Keys:** put your own in `~/.config/herdr-app/hmux.json`. They are listed first and replace any default on the same key; `unbind` drops defaults you don't want. Actions are written as in `keys.json`, using any command from `herdr-app commands`.
+- **Prefix:** change `ctrl-b` in both sections of `keys.json`. tmux binds reads the prefix from there.
+- **Keys:** put your own in `~/.config/herdr-app/tmux-binds.json`. They are listed first and replace any default on the same key; `unbind` drops defaults you don't want. Actions are written as in `keys.json`, using any command from `herdr-app commands`.
 
 ```json
 {
@@ -50,7 +52,7 @@ A tmux window is a Herdr tab; a session is a space.
 }
 ```
 
-`hmux.example.json` is a fuller one, built around switching agents.
+`tmux-binds.example.json` is a fuller one, built around switching agents.
 
 `RECIPE.md` describes the mod in full, for agents building or adapting it.
 

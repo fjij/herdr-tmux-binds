@@ -1,11 +1,11 @@
-// hmux: tmux binds for Herdr. keys.json binds the prefix (ctrl-b) to
-// `mod.open:hmux`; this popup takes the keyboard, runs one command for the
+// tmux binds for Herdr. keys.json binds the prefix (ctrl-b) to
+// `mod.open:tmux-binds`; this popup takes the keyboard, runs one command for the
 // next key and closes. It shows only a small pill.
-//   :       Herdr's command palette; its "hmux keys" entry shows the key list
-//   ?       the key list, in place; hmux keeps waiting for a key
+//   :       Herdr's command palette; its "tmux binds: keys" entry shows the key list
+//   ?       the key list, in place; tmux binds keeps waiting for a key
 //   prefix  again: a literal prefix key to the terminal that had focus
 //   esc, or any unbound key: cancel
-// Default keys: bindings.js. Personal keys: hmux.json (config.js).
+// Default keys: bindings.js. Personal keys: tmux-binds.json (config.js).
 
 import { View } from "gpui-kit";
 import { v_flex } from "gpui-base";
@@ -13,13 +13,13 @@ import { run, hc, props, closeOverlay, focused, theme, nextCommand, shared, setS
 import { action, current, load, prefix, listRows } from "./config.js";
 import { helpPanel, pill } from "./help.js";
 
-// Set when `:` opens the palette, so the palette's "hmux keys" (which can
+// Set when `:` opens the palette, so the palette's "tmux binds: keys" (which can
 // only reopen this mod) shows the list instead of the pill.
-const FROM_PALETTE = "hmux.palette";
+const FROM_PALETTE = "tmux-binds.palette";
 const PALETTE_WINDOW_MS = 120000;
 
-// With "debug": true in hmux.json, what hmux saw on its last opens is kept in
-// its localStorage under "trace" (~/.config/herdr-app/data/hmux/).
+// With "debug": true in tmux-binds.json, what tmux binds saw on its last opens is kept in
+// its localStorage under "trace" (~/.config/herdr-app/data/tmux binds/).
 const TRACE_LINES = 80;
 function trace(view, text) {
   view.traced.push(`${new Date().toISOString().slice(11, 23)} ${text}`);
@@ -27,7 +27,7 @@ function trace(view, text) {
   try {
     const old = (localStorage.getItem("trace") ?? "").split("\n").filter(Boolean);
     localStorage.setItem("trace", [...old, ...view.traced.splice(0)].slice(-TRACE_LINES).join("\n"));
-  } catch (e) { console.log(`hmux: trace: ${e}`); }
+  } catch (e) { console.log(`tmux-binds: trace: ${e}`); }
 }
 
 const MODIFIER_KEYS = ["shift", "control", "alt", "platform", "cmd", "function", "fn", "capslock"];
@@ -46,7 +46,7 @@ function token(e) {
   return e.key;
 }
 
-export default class Hmux extends View {
+export default class TmuxBinds extends View {
   init(_props, cx) {
     this.terminal = focused()?.terminal ?? null;
     this.prefix = prefix();
@@ -66,7 +66,7 @@ export default class Hmux extends View {
     }
     this.handle = cx.focus_handle();
     this.handle.focus();
-    // Keys pressed before hmux.json is read wait for it.
+    // Keys pressed before tmux-binds.json is read wait for it.
     cx.spawn(async (cx) => {
       this.config = await load();
       this.loaded = true;
@@ -74,14 +74,14 @@ export default class Hmux extends View {
       for (const k of this.waiting.splice(0)) this.press(k, cx);
       cx.notify();
     });
-    // `mod:hmux` in keys.json sends the prefix here as "hmux.literal"; "hmux.help"
-    // shows the key list (`herdr-app do hmux.help` while the pill is up).
+    // `mod:tmux-binds` in keys.json sends the prefix here as "tmux-binds.literal"; "tmux-binds.help"
+    // shows the key list (`herdr-app do tmux-binds.help` while the pill is up).
     cx.spawn(async (cx) => {
       for (;;) {
         const c = await nextCommand();
         trace(this, `command ${c}`);
-        if (c === "hmux.literal" || c === "literal") this.literal();
-        else if (c === "hmux.help" || c === "help") { this.help = true; cx.notify(); }
+        if (c === "tmux-binds.literal" || c === "literal") this.literal();
+        else if (c === "tmux-binds.help" || c === "help") { this.help = true; cx.notify(); }
       }
     });
   }
@@ -110,7 +110,7 @@ export default class Hmux extends View {
 
   // Called by Herdr when the popup goes, however it went.
   async close() {
-    trace(this, this.done ? "closed" : "closed from outside (no key reached hmux)");
+    trace(this, this.done ? "closed" : "closed from outside (no key reached tmux binds)");
   }
 
   key(e, cx) {
@@ -142,7 +142,7 @@ export default class Hmux extends View {
 
   render() {
     const t = theme();
-    const root = v_flex().id("hmux").track_focus(this.handle).on_key_down((e, cx) => this.key(e, cx)).size_full().min_h(0);
+    const root = v_flex().id("tmux-binds").track_focus(this.handle).on_key_down((e, cx) => this.key(e, cx)).size_full().min_h(0);
     return this.help ? root.child(helpPanel(t, listRows(this.config.rows))) : root.items_center().child(pill(t, this.prefix));
   }
 }

@@ -1,0 +1,2 @@
+{ "place": "none", "title": "tmux binds", "overlay": { "kind": "popup", "at": "top", "offset": 40, "width": 460, "height": 340, "frame": "none" },
+  "palette": [ { "title": "tmux binds: keys", "command": "mod.open", "args": { "name": "tmux-binds" }, "group": "Help", "words": "help tmux binds leader prefix keys shortcuts" } ] }

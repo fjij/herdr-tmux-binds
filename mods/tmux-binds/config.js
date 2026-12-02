@@ -1,4 +1,4 @@
-// Personal keys: ~/.config/herdr-app/hmux.json, read each time hmux opens.
+// Personal keys: ~/.config/herdr-app/tmux-binds.json, read each time tmux binds opens.
 //
 //   { "rows": [ { "keys": "j / k", "about": "next / previous agent",
 //                 "run": { "j": "agent.next", "k": "agent.prev" } } ],
@@ -6,17 +6,17 @@
 //
 // `rows` are listed first and win: a key they bind is taken from the default
 // row that had it. `unbind` removes default keys. "debug": true keeps a trace
-// of what hmux saw (main.js). The prefix isn't here: it is whichever key
-// keys.json binds to `mod.open:hmux`.
+// of what tmux binds saw (main.js). The prefix isn't here: it is whichever key
+// keys.json binds to `mod.open:tmux-binds`.
 
 import { readTextFile, appHome, commands, keys } from "herdr";
 import { DEFAULT_ROWS, builtinRows } from "./bindings.js";
 
 export const DEFAULT_PREFIX = "ctrl-b";
 
-// The key keys.json gives hmux, e.g. "ctrl-b".
+// The key keys.json gives tmux binds, e.g. "ctrl-b".
 export function prefix() {
-  const k = keys().find((b) => b.section === "global" && b.action === "mod.open:hmux");
+  const k = keys().find((b) => b.section === "global" && b.action === "mod.open:tmux-binds");
   return k?.keys ?? DEFAULT_PREFIX;
 }
 
@@ -36,10 +36,10 @@ export function action(a) {
 
 async function personal() {
   try {
-    const text = await readTextFile(`${appHome()}/hmux.json`);
+    const text = await readTextFile(`${appHome()}/tmux-binds.json`);
     return text ? JSON.parse(text) : {};
   } catch (e) {
-    console.log(`hmux: hmux.json ignored: ${e}`);
+    console.log(`tmux-binds: tmux-binds.json ignored: ${e}`);
     return {};
   }
 }
