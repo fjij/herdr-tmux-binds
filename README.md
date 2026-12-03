@@ -4,6 +4,8 @@ tmux binds for herdr.
 
 A tmux-style prefix key for the [Herdr](https://herdr.dev) app. Press `ctrl-b`, then one key, on tmux's own bindings.
 
+![tmux binds demo](demo.gif)
+
 ![tmux binds](preview.png)
 
 ## Install
