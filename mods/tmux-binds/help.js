@@ -24,3 +24,11 @@ export function pill(t, prefix) {
     .child(div().font_semibold().text_color(t.accent).child(prefix))
     .child(div().text_color(t.dim).child(": commands  ? keys"));
 }
+
+// For recordings ("cast": true): the keys just pressed, as large keycaps.
+export function castView(t, keys) {
+  const cap = (k) => h_flex().h(52).min_w(52).px(16).items_center().justify_center().rounded(10)
+    .border_1().border_color(t.border).bg(t.popover).shadow_md()
+    .text_size(24).font_semibold().text_color(t.foreground).child(k);
+  return h_flex().size_full().items_center().justify_center().gap(10).children(keys.map(cap));
+}

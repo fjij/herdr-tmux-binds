@@ -52,6 +52,8 @@ A tmux window is a Herdr tab; a session is a space.
 }
 ```
 
+- **Recording a demo:** add `"cast": true` to `tmux-binds.json` and the keys you press after the prefix show as large keycaps at the bottom of the window.
+
 `tmux-binds.example.json` is a fuller one, built around switching agents.
 
 `RECIPE.md` describes the mod in full, for agents building or adapting it.

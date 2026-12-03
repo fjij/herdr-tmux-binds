@@ -9,9 +9,9 @@
 
 import { View } from "gpui-kit";
 import { v_flex } from "gpui-base";
-import { run, hc, props, closeOverlay, focused, theme, nextCommand, shared, setShared, checking } from "herdr";
+import { run, hc, props, closeOverlay, openOverlay, focused, theme, nextCommand, shared, setShared, checking, readTextFile, appHome } from "herdr";
 import { action, current, load, prefix, listRows } from "./config.js";
-import { helpPanel, pill } from "./help.js";
+import { helpPanel, pill, castView } from "./help.js";
 
 // Set when `:` opens the palette, so the palette's "tmux binds: keys" (which can
 // only reopen this mod) shows the list instead of the pill.
@@ -28,6 +28,21 @@ function trace(view, text) {
     const old = (localStorage.getItem("trace") ?? "").split("\n").filter(Boolean);
     localStorage.setItem("trace", [...old, ...view.traced.splice(0)].slice(-TRACE_LINES).join("\n"));
   } catch (e) { console.log(`tmux-binds: trace: ${e}`); }
+}
+
+// "cast": true in the config shows each key in large keycaps for recordings:
+// a second copy of this mod, opened as a window that never takes the keyboard.
+const CAST = { width: 420, height: 76, bottom: 70, linger: 1600 };
+const KEY_NAMES = { left: "\u2190", right: "\u2192", up: "\u2191", down: "\u2193", escape: "esc", enter: "enter", space: "space", tab: "tab", backspace: "\u232b" };
+const keyName = (k) => String(k).split("-").map((part) => KEY_NAMES[part] ?? part).join("-");
+
+async function castSpot() {
+  try {
+    const w = JSON.parse(await readTextFile(`${appHome()}/window.json`) ?? "{}");
+    const width = w.bounds?.[2], height = w.bounds?.[3];
+    if (width && height) return { x: Math.max(0, (width - CAST.width) / 2), y: Math.max(0, height - CAST.height - CAST.bottom) };
+  } catch (_e) { /* centered */ }
+  return null;
 }
 
 const MODIFIER_KEYS = ["shift", "control", "alt", "platform", "cmd", "function", "fn", "capslock"];
@@ -48,6 +63,13 @@ function token(e) {
 
 export default class TmuxBinds extends View {
   init(_props, cx) {
+    // The cast copy: draws the keys, goes away by itself, never focused.
+    const mine = props();
+    if (mine?.cast) {
+      this.cast = mine.cast;
+      if (mine.linger) cx.timer.after(mine.linger, () => closeOverlay(props().overlay));
+      return;
+    }
     this.terminal = focused()?.terminal ?? null;
     this.prefix = prefix();
     this.done = false;
@@ -71,6 +93,8 @@ export default class TmuxBinds extends View {
       this.config = await load();
       this.loaded = true;
       trace(this, "config loaded");
+      this.spot = this.config.cast ? await castSpot() : null;
+      if (!this.done) this.showCast([this.prefix], 0);
       for (const k of this.waiting.splice(0)) this.press(k, cx);
       cx.notify();
     });
@@ -82,8 +106,17 @@ export default class TmuxBinds extends View {
         trace(this, `command ${c}`);
         if (c === "tmux-binds.literal" || c === "literal") this.literal();
         else if (c === "tmux-binds.help" || c === "help") { this.help = true; cx.notify(); }
+        else if (c.includes("key-")) this.press(c.slice(c.indexOf("key-") + 4), cx);
       }
     });
+  }
+
+  showCast(keys, linger) {
+    if (!this.config?.cast || checking()) return;
+    const spec = { mod: "tmux-binds", kind: "window", key: "tmux-binds-cast", frame: "none",
+      width: CAST.width, height: CAST.height, props: { cast: keys.map(keyName), linger } };
+    if (this.spot) spec.at = this.spot;
+    openOverlay(spec);
   }
 
   finish() {
@@ -100,6 +133,7 @@ export default class TmuxBinds extends View {
     if (this.done) return;
     this.done = true;
     const close = () => { const p = props(); if (p?.overlay) closeOverlay(p.overlay); };
+    this.showCast([this.prefix, this.prefix], CAST.linger);
     if (!this.terminal) { trace(this, "literal: no terminal"); return close(); }
     const key = this.prefix.replaceAll("-", "+");
     trace(this, `literal: hc keys ${this.terminal} ${key}`);
@@ -110,6 +144,7 @@ export default class TmuxBinds extends View {
 
   // Called by Herdr when the popup goes, however it went.
   async close() {
+    if (this.cast) return;
     trace(this, this.done ? "closed" : "closed from outside (no key reached tmux binds)");
   }
 
@@ -125,6 +160,7 @@ export default class TmuxBinds extends View {
 
   press(k, cx) {
     if (this.done) return;
+    this.showCast([this.prefix, k], CAST.linger);
     if (k === "?") { this.help = !this.help; cx.notify(); return; }
     if (k === ":") {
       this.finish();
@@ -142,6 +178,7 @@ export default class TmuxBinds extends View {
 
   render() {
     const t = theme();
+    if (this.cast) return castView(t, this.cast);
     const root = v_flex().id("tmux-binds").track_focus(this.handle).on_key_down((e, cx) => this.key(e, cx)).size_full().min_h(0);
     return this.help ? root.child(helpPanel(t, listRows(this.config.rows))) : root.items_center().child(pill(t, this.prefix));
   }

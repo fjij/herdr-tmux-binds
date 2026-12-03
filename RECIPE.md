@@ -21,6 +21,7 @@ Your tmux keys in Herdr. Press the prefix (`ctrl-b`), then one key, and Herdr ma
 - `?` shows the key list in place of the pill and keeps waiting for a key; `?` again goes back to the pill. Bound keys still run from the list.
 - The prefix a second time sends a literal prefix key to the terminal that had focus when tmux binds opened.
 - Personal keys: `~/.config/herdr-app/tmux-binds.json`, read each time tmux binds opens. Its `rows` are listed first and win; a key they bind is taken from the default row that had it (a default row that loses some keys is relabelled with the ones left). `unbind` removes default keys. `tmux-binds.example.json` is one person's: `j` / `k` and `1`-`9` for agents, `/` and `|` for splits, `h` / `l` for focus.
+- `"cast": true` in `tmux-binds.json` is for recordings: the prefix, then the prefix and the key pressed, show as large keycaps (52px tall, 24px semibold text, `popover` background) centred 70px above the bottom of the window, and go away 1.6s after the key. They are a second copy of the mod opened as a `window` overlay (`key: "tmux-binds-cast"`, `frame: "none"`), which never takes the keyboard; its place comes from the size in `window.json`.
 - The prefix is whichever key `keys.json` binds to `mod.open:tmux-binds`; the pill, the list and the doubled prefix follow it.
 - Agent status is not shown or used; tmux binds draws nothing per agent.
 
