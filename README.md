@@ -12,7 +12,7 @@ A tmux-style prefix key for the [Herdr](https://herdr.dev) app. Press `ctrl-b`, 
 
 Paste this to an agent running inside Herdr:
 
-> Read ~/.config/herdr-app/AGENTS.md, then add this mod: herdr.dev/mods/fjij/herdr-tmux-binds
+> Read ~/.config/herdr-app/AGENTS.md, then add this mod: https://github.com/fjij/herdr-tmux-binds
 
 Or by hand: copy `mods/tmux-binds/` into `~/.config/herdr-app/mods/` and merge `keys.json` into `~/.config/herdr-app/keys.json`.
 
